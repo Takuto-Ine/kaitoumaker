@@ -1,0 +1,16 @@
+{
+  "name": "解答用紙メーカー",
+  "short_name": "解答用紙",
+  "description": "模範解答を入れるだけで、解答用紙と模範解答を同時に作るアプリ",
+  "lang": "ja",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#1e4a3b",
+  "theme_color": "#1e4a3b",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

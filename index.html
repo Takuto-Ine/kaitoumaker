@@ -8,7 +8,7 @@
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="theme-color" content="#1e4a3b">
-<meta name="author" content="Takuto">
+<meta name="author" content="稲田拓斗">
 <meta name="claude:search" content="試験の解答用紙をブラウザで作って印刷する道具。左の縦タブで問題・見出し・用紙と配置・番号・配点と観点・文字の大きさ・模範解答を切り替えて設定し、右の黒板色の台に用紙がその場で組み上がる。模範解答を1行1問で入れると記号・語句・マス目・記述・小枠の解答欄が自動ででき、タイトルはすべて1列にもでき、名前や得点の欄はドラッグで自由に置ける。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link crossorigin="anonymous" href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=BIZ+UDPMincho:wght@400;700&family=Zen+Maru+Gothic:wght@500;700&display=swap" rel="stylesheet">
@@ -31,9 +31,21 @@ button,select,input,textarea{font:inherit;color:inherit}
 .rail{grid-area:rail;background:var(--rail);border-right:1px solid var(--line);display:flex;flex-direction:column;gap:2px;padding:10px 6px;overflow-y:auto}
 .brand{font-weight:700;font-size:12px;line-height:1.25;text-align:center;padding:4px 2px 12px;color:var(--acc)}
 .brand b{display:block;font-size:20px;line-height:1;margin-bottom:4px}
-.credit{margin-top:auto;padding:14px 2px 4px;text-align:center;font-size:10.5px;line-height:1.35;color:var(--mute,#6b7570)}
-.credit b{font-size:11.5px;color:var(--acc);font-weight:700}
-.libcredit{margin:14px 0 0;padding-top:10px;border-top:1px solid var(--line);font-size:12px;color:var(--mute,#6b7570);text-align:right}
+.credit{margin-top:auto;padding:10px 2px 8px;text-align:center;font-size:10.5px;line-height:1.35;color:var(--mute);border:0;background:none;border-radius:10px;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:0;cursor:pointer}
+.credit b{font-size:11.5px;color:var(--acc);font-weight:700;letter-spacing:.02em}
+.credit span{font-size:9px;white-space:nowrap;border:1px solid var(--line);border-radius:999px;padding:1px 5px;margin-top:3px;background:var(--panel)}
+.credit:hover{background:var(--tint)}.credit:hover span{border-color:var(--acc);color:var(--acc)}
+.libcredit{margin:14px 0 0;padding-top:10px;border-top:1px solid var(--line);font-size:12px;color:var(--mute);text-align:right;display:flex;justify-content:flex-end;align-items:center;gap:8px;flex-wrap:wrap}
+.libcredit button{min-height:30px;padding:2px 10px;font-size:12px}
+.ctf{display:flex;flex-direction:column;gap:5px;margin-top:12px}
+.ctl{font-size:13px;font-weight:700}
+.ctl em{font-style:normal;font-size:11px;color:#fff;background:var(--red);border-radius:4px;padding:0 5px;margin-left:4px;vertical-align:1px}
+.ctl small{font-weight:400;color:var(--mute);font-size:11px;margin-left:4px}
+#ctBody{min-height:120px;font-size:16px}
+.ctsafe{font-size:12px;color:var(--acc);background:var(--accbg);border-radius:8px;padding:8px 10px;margin:14px 0 0;line-height:1.55}
+.ctact{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:14px}
+.ctact .lstat{margin:0;flex:1 1 12em}
+.lstat.ng{color:var(--red);font-weight:700}
 .tab{display:flex;flex-direction:column;align-items:center;gap:3px;border:0;background:none;border-radius:10px;padding:9px 2px 8px;font-size:12px;line-height:1.2;cursor:pointer;color:var(--mute);min-height:58px;text-align:center}
 .tab svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .tab:hover{background:var(--tint);color:var(--ink)}
@@ -53,7 +65,7 @@ button,select,input,textarea{font:inherit;color:inherit}
 .row.r3{grid-template-columns:repeat(3,minmax(0,1fr))}
 label.f{display:flex;flex-direction:column;font-size:12px;color:var(--mute);gap:3px}
 label.f.w{grid-column:1/-1}
-input[type=text],input[type=number],input[type=date],select,textarea{font-size:16px;border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:var(--bg);color:var(--ink);width:100%;min-height:38px}
+input[type=text],input[type=email],input[type=number],input[type=date],select,textarea{font-size:16px;border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:var(--bg);color:var(--ink);width:100%;min-height:38px}
 input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
 textarea{min-height:180px;font-size:14px;line-height:1.6;resize:vertical}
 button{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:7px 12px;min-height:38px;cursor:pointer}
@@ -616,7 +628,7 @@ html,body{height:auto!important;min-height:0!important;background:#fff}
 <button class="tab" role="tab" data-tab="pt"><svg viewBox="0 0 24 24"><rect x="3.5" y="4" width="17" height="16" rx="1.5"/><path d="M3.5 9h17"/><path d="M8 14.5l2.5 2.5 5-5"/></svg>配点・<br>観点</button>
 <button class="tab" role="tab" data-tab="fs"><svg viewBox="0 0 24 24"><path d="M3 19l5.5-14L14 19M5 14h7"/><path d="M15.5 19l3-7.5 3 7.5M16.5 16.5h4"/></svg>文字・<br>フォント</button>
 <button class="tab" role="tab" data-tab="an"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M8 12.5l2.8 2.8L16.5 9"/></svg>模範解答・<br>採点基準</button>
-<div class="credit" title="解答用紙メーカー　作成：Takuto">作成<br><b>Takuto</b></div>
+<button class="credit" id="creditB" title="作成者に連絡する">作成<b>稲田拓斗</b><span>お問い合わせ</span></button>
 </nav>
 
 <aside class="ed" id="ed">
@@ -911,6 +923,18 @@ html,body{height:auto!important;min-height:0!important;background:#fff}
 </main>
 </div>
 <div id="chip" hidden></div>
+<div class="libwrap" id="ctW" hidden><div class="lib" role="dialog" aria-modal="true" aria-labelledby="ctH">
+<div class="lh"><h2 id="ctH">作成者へのお問い合わせ</h2><button class="x" id="ctX">閉じる</button></div>
+<p class="lnote">解答用紙メーカーの作成者（稲田拓斗）に届きます。不具合の報告、「こうしてほしい」という要望、使い方の質問など、お気軽にどうぞ。</p>
+<form id="ctF" novalidate>
+<div class="ctf"><span class="ctl">種類</span><div class="chips" id="ctKind">
+<label><input type="radio" name="ctk" value="不具合" checked>不具合</label><label><input type="radio" name="ctk" value="こうしてほしい">こうしてほしい</label><label><input type="radio" name="ctk" value="使い方の質問">使い方の質問</label><label><input type="radio" name="ctk" value="その他">その他</label></div></div>
+<label class="ctf"><span class="ctl">内容 <em>必須</em></span><textarea id="ctBody" rows="5" placeholder="例：縦書きのマス目で、2行目の線が細く印刷されます。"></textarea></label>
+<label class="ctf"><span class="ctl">お名前・学校名 <small>なくてもかまいません</small></span><input type="text" id="ctName" autocomplete="name"></label>
+<label class="ctf"><span class="ctl">返事がほしいときのメールアドレス <small>なくてもかまいません</small></span><input type="email" id="ctMail" autocomplete="email" inputmode="email"></label>
+<p class="ctsafe">送られるのは、この画面に書いた内容だけです。作っているテストの問題や答えは送られません。</p>
+<div class="ctact"><button type="submit" class="pri big2" id="ctSend">送信する</button><p class="lstat" id="ctSt" aria-live="polite"></p></div>
+</form></div></div>
 <div class="libwrap" id="libW" hidden><div class="lib" id="lib" role="dialog" aria-modal="true" aria-labelledby="libH">
 <div class="lh"><h2 id="libH">保存・開く</h2><button class="x" id="libX">閉じる</button></div>
 <div class="lsec first"><h3>ファイル（いちばん確実）</h3>
@@ -921,7 +945,7 @@ html,body{height:auto!important;min-height:0!important;background:#fff}
 <p class="lnote">作業はこのパソコンのブラウザにも自動で残っていますが、ブラウザの履歴やデータを消すと一緒に消えます。必ずファイルにも保存してください。</p>
 <div class="lrow" style="margin-top:8px"><input type="text" id="libName" aria-label="作業の名前"><button id="libSave">この名前でブラウザに残す</button></div><p class="lstat" id="libStat"></p>
 <div id="libList" style="margin-top:6px"></div></div>
-<p class="libcredit">解答用紙メーカー　作成：Takuto</p>
+<p class="libcredit">解答用紙メーカー　作成：稲田拓斗　<button id="libCt">お問い合わせ</button></p>
 </div></div>
 <div id="tpick" hidden role="menu"></div>
 <div class="libwrap" id="pdfW" hidden><div class="lib" role="dialog" aria-modal="true" aria-labelledby="pdfH">
@@ -1108,6 +1132,24 @@ function renderLib(){const a=libGet().sort((x,y)=>y.t-x.t);
  $('libList').innerHTML=a.length?a.map(w=>{const n=(w.data.qs||[]).length;return `<div class="litem${w.id===curId?' now':''}"><span><b>${esc(w.name)}</b><small>${w.id===curId?'いま開いている作業・':''}${esc(w.data.subject||'')} ${n}大問・${hm(w.t)} 保存</small></span>${w.id===curId?'<span></span>':`<button data-lopen="${w.id}">開く</button>`}<button class="del" data-ldel="${w.id}">削除</button></div>`}).join('')
   :'<p class="lempty">まだありません。上の欄に名前を入れて「この名前でブラウザに残す」を押すと、ここに並びます。</p>'}
 $('libB').onclick=openLib;$('libX').onclick=closeLib;
+/* ---------- contact the author (sends only what is typed here, to the author's Google Form) ---------- */
+const CT_URL='https://docs.google.com/forms/d/e/1FAIpQLSd8vMmo9R9LyonAQ_6KoVHj225SI-1MzfIYIRIE_NZ6VaykWQ/formResponse',CT_E={kind:'entry.478003594',body:'entry.473825573',name:'entry.1569555798',mail:'entry.734975703'};
+let ctBack=null;
+function openCt(){ctBack=document.activeElement;if(!$('libW').hidden)closeLib();$('ctSt').textContent='';$('ctSt').className='lstat';$('ctW').hidden=false;setTimeout(()=>$('ctBody').focus(),30)}
+function closeCt(){$('ctW').hidden=true;if(ctBack&&ctBack.focus)ctBack.focus()}
+$('creditB').onclick=openCt;$('libCt').onclick=openCt;$('ctX').onclick=closeCt;
+$('ctW').addEventListener('click',e=>{if(e.target===$('ctW'))closeCt()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('ctW').hidden)closeCt()});
+$('ctF').addEventListener('submit',async e=>{e.preventDefault();const st=$('ctSt'),b=$('ctBody').value.trim(),m=$('ctMail').value.trim();
+ st.className='lstat';
+ if(!b){st.textContent='内容を書いてください。';st.className='lstat ng';$('ctBody').focus();return}
+ if(m&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(m)){st.textContent='メールアドレスの形を確かめてください（なくても送れます）。';st.className='lstat ng';$('ctMail').focus();return}
+ const fd=new URLSearchParams();fd.append(CT_E.kind,(document.querySelector('input[name=ctk]:checked')||{}).value||'その他');fd.append(CT_E.body,b);fd.append(CT_E.name,$('ctName').value.trim());fd.append(CT_E.mail,m);
+ $('ctSend').disabled=true;st.textContent='送信しています…';
+ try{await fetch(CT_URL,{method:'POST',mode:'no-cors',body:fd});
+  st.textContent='送信しました。ありがとうございました！';st.className='lstat ok';$('ctBody').value='';
+ }catch(err){st.textContent='送信できませんでした。インターネットにつながっているか確かめて、もう一度押してください。';st.className='lstat ng'}
+ finally{$('ctSend').disabled=false}});
 $('libW').addEventListener('click',e=>{if(e.target===$('libW'))closeLib()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('libW').hidden)closeLib()});
 $('libSave').onclick=()=>{const name=$('libName').value.trim()||defName(),a=libGet();let e=curId&&a.find(w=>w.id===curId);

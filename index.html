@@ -8,6 +8,7 @@
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="theme-color" content="#1e4a3b">
+<meta name="author" content="Takuto">
 <meta name="claude:search" content="試験の解答用紙をブラウザで作って印刷する道具。左の縦タブで問題・見出し・用紙と配置・番号・配点と観点・文字の大きさ・模範解答を切り替えて設定し、右の黒板色の台に用紙がその場で組み上がる。模範解答を1行1問で入れると記号・語句・マス目・記述・小枠の解答欄が自動ででき、タイトルはすべて1列にもでき、名前や得点の欄はドラッグで自由に置ける。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link crossorigin="anonymous" href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=BIZ+UDPMincho:wght@400;700&family=Zen+Maru+Gothic:wght@500;700&display=swap" rel="stylesheet">
@@ -30,6 +31,9 @@ button,select,input,textarea{font:inherit;color:inherit}
 .rail{grid-area:rail;background:var(--rail);border-right:1px solid var(--line);display:flex;flex-direction:column;gap:2px;padding:10px 6px;overflow-y:auto}
 .brand{font-weight:700;font-size:12px;line-height:1.25;text-align:center;padding:4px 2px 12px;color:var(--acc)}
 .brand b{display:block;font-size:20px;line-height:1;margin-bottom:4px}
+.credit{margin-top:auto;padding:14px 2px 4px;text-align:center;font-size:10.5px;line-height:1.35;color:var(--mute,#6b7570)}
+.credit b{font-size:11.5px;color:var(--acc);font-weight:700}
+.libcredit{margin:14px 0 0;padding-top:10px;border-top:1px solid var(--line);font-size:12px;color:var(--mute,#6b7570);text-align:right}
 .tab{display:flex;flex-direction:column;align-items:center;gap:3px;border:0;background:none;border-radius:10px;padding:9px 2px 8px;font-size:12px;line-height:1.2;cursor:pointer;color:var(--mute);min-height:58px;text-align:center}
 .tab svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .tab:hover{background:var(--tint);color:var(--ink)}
@@ -471,8 +475,19 @@ details.fs>summary small{font-weight:400;color:var(--mute)}
 .qtools button{font-size:13px;min-height:36px;padding:4px 12px}
 .qtools button[aria-expanded=true]{background:var(--accbg);border-color:var(--acc);color:var(--acc);font-weight:700}
 .qtools .r{margin-left:auto}
-.qtools .blankB{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700}
-.qtools .blankB:hover{filter:brightness(1.08)}
+.startseg{display:inline-flex}
+.qtools .startseg button{border-radius:0;margin:0;font-weight:700;min-width:84px}
+.qtools .startseg button:first-child{border-radius:9px 0 0 9px}
+.qtools .startseg button:last-child{border-radius:0 9px 9px 0;margin-left:-1px}
+.qtools .startseg #blankB{color:var(--acc)}
+.dirpick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.dirc{display:flex;flex-direction:column;align-items:center;gap:4px;padding:14px 10px 12px;height:auto;min-height:0;border-radius:12px;white-space:normal;text-align:center}
+.dirc svg{height:58px;width:auto;margin-bottom:4px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;color:var(--mute)}
+.dirc svg .t{stroke:var(--acc);stroke-width:3.2}
+.dirc b{font-size:16px}
+.dirc span{font-size:12px;line-height:1.5;color:var(--mute);font-weight:400}
+.dirc:hover{border-color:var(--acc);background:var(--accbg)}
+.dirc:hover svg{color:var(--acc)}
 .smpbar{background:#fff8e1;border:1.5px solid #f2c94c;border-radius:12px;padding:12px 14px;margin:0 0 12px;display:flex;flex-direction:column;gap:10px}
 .smpt{font-size:13px;line-height:1.6;color:#3d3a2e}
 .smpt b{display:block;font-size:15px;color:#1b211e;margin-bottom:2px}
@@ -558,6 +573,7 @@ details.fs>summary small{font-weight:400;color:var(--mute)}
 .seltool{position:sticky;left:auto;transform:none;bottom:8px;margin:0 auto 8px;width:max-content}
 .rail{flex-direction:row;overflow-x:auto;position:sticky;top:0;z-index:6;border-right:0;border-bottom:1px solid var(--line);padding:6px max(10px,env(safe-area-inset-left,0px));scroll-snap-type:x proximity}
 .brand{display:none}
+.credit{display:none}
 .tab{flex:0 0 auto;min-width:68px;min-height:52px;padding:6px 6px;scroll-snap-align:start}
 .tab svg{width:20px;height:20px}
 .ed{border-right:0;overflow:visible;padding:16px max(16px,env(safe-area-inset-left,0px)) 60px}
@@ -600,6 +616,7 @@ html,body{height:auto!important;min-height:0!important;background:#fff}
 <button class="tab" role="tab" data-tab="pt"><svg viewBox="0 0 24 24"><rect x="3.5" y="4" width="17" height="16" rx="1.5"/><path d="M3.5 9h17"/><path d="M8 14.5l2.5 2.5 5-5"/></svg>配点・<br>観点</button>
 <button class="tab" role="tab" data-tab="fs"><svg viewBox="0 0 24 24"><path d="M3 19l5.5-14L14 19M5 14h7"/><path d="M15.5 19l3-7.5 3 7.5M16.5 16.5h4"/></svg>文字・<br>フォント</button>
 <button class="tab" role="tab" data-tab="an"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M8 12.5l2.8 2.8L16.5 9"/></svg>模範解答・<br>採点基準</button>
+<div class="credit" title="解答用紙メーカー　作成：Takuto">作成<br><b>Takuto</b></div>
 </nav>
 
 <aside class="ed" id="ed">
@@ -613,8 +630,12 @@ html,body{height:auto!important;min-height:0!important;background:#fff}
 <div class="cur" id="curW"></div>
 <button class="lockchip" id="lockChip" hidden>🔒 枠を固定中（答えを直しても枠は動きません）</button>
 <div class="sum" id="sum"></div>
-<div class="qtools"><button class="blankB" id="blankB">＋ 白紙から始める</button><button id="startsB" aria-expanded="false">見本を開く</button><button id="bulkB" aria-expanded="false">まとめて入力</button><button id="typesB" aria-expanded="false">解答欄の種類</button><button class="r" id="foldAll">すべて閉じる</button></div>
-<div class="card panelx" id="startsP" hidden><h3>見本を開く <small>今の内容は見本に置き換わります（元に戻すで戻せます）</small></h3><div class="btns" style="margin:0"><button id="pk">国語（縦書き）</button><button id="pe">英語（横書き）</button><button id="pm">数学（2列）</button><button id="pc">白紙から</button></div></div>
+<div class="qtools"><div class="startseg" role="group" aria-label="はじめかた"><button id="blankB" aria-expanded="false">白紙から</button><button id="startsB" aria-expanded="false">見本から</button></div><button id="bulkB" aria-expanded="false">まとめて入力</button><button id="typesB" aria-expanded="false">解答欄の種類</button><button class="r" id="foldAll">すべて閉じる</button></div>
+<div class="card panelx" id="blankP" hidden><h3>書く向きを選ぶ <small>今の内容は白紙に置き換わります（元に戻すで戻せます）</small></h3>
+<div class="dirpick"><button class="dirc" id="blankV"><svg viewBox="0 0 64 46" aria-hidden="true"><rect x="1" y="1" width="62" height="44" rx="3"/><path d="M52 7v32M44 7v32M36 7v32M28 7v32M20 7v20"/><path class="t" d="M58 8v12"/></svg><b>縦書き</b><span>B4横・問一、問二…<br>国語など</span></button>
+<button class="dirc" id="blankH"><svg viewBox="0 0 46 64" aria-hidden="true"><rect x="1" y="1" width="44" height="62" rx="3"/><path class="t" d="M7 7h14"/><path d="M7 16h32M7 24h32M7 32h32M7 40h32M7 48h20"/></svg><b>横書き</b><span>A4縦・(1)、(2)…<br>英語・数学・理科・社会など</span></button></div>
+<p class="note" style="margin:8px 0 0">用紙の大きさや向き、番号の書き方は、あとから「用紙・配置」「番号」タブで変えられます。</p></div>
+<div class="card panelx" id="startsP" hidden><h3>見本から始める <small>今の内容は見本に置き換わります（元に戻すで戻せます）</small></h3><div class="btns" style="margin:0"><button id="pk">国語（縦書き）</button><button id="pe">英語（横書き）</button><button id="pm">数学（2列）</button></div></div>
 <div class="card panelx" id="typesP" hidden><h3>解答欄の種類</h3><div id="typesL"></div></div>
 <div class="card panelx" id="bulkBox" hidden><h3>まとめて入力 <small>1行に1問</small></h3><div>
 <p class="help" id="bulkHelp" style="margin:0 0 8px"></p>
@@ -900,6 +921,7 @@ html,body{height:auto!important;min-height:0!important;background:#fff}
 <p class="lnote">作業はこのパソコンのブラウザにも自動で残っていますが、ブラウザの履歴やデータを消すと一緒に消えます。必ずファイルにも保存してください。</p>
 <div class="lrow" style="margin-top:8px"><input type="text" id="libName" aria-label="作業の名前"><button id="libSave">この名前でブラウザに残す</button></div><p class="lstat" id="libStat"></p>
 <div id="libList" style="margin-top:6px"></div></div>
+<p class="libcredit">解答用紙メーカー　作成：Takuto</p>
 </div></div>
 <div id="tpick" hidden role="menu"></div>
 <div class="libwrap" id="pdfW" hidden><div class="lib" role="dialog" aria-modal="true" aria-labelledby="pdfH">
@@ -1728,7 +1750,7 @@ document.addEventListener('pointerdown',e=>{if(!$('tpick').hidden&&!e.target.clo
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('tpick').hidden)closeTpick();else if(aedId)closeAed()}});
 $('typesL').innerHTML=TPICK.map(([k,n,d])=>`<div style="display:grid;grid-template-columns:64px minmax(0,1fr);gap:10px;align-items:center;padding:4px 0"><svg viewBox="0 0 64 28" style="width:64px;height:28px;stroke:currentColor;fill:none;stroke-width:1.2" aria-hidden="true">${TSVG[k].replace(/<text /g,'<text style="fill:currentColor;stroke:none;font-size:10px" ')}</svg><span style="font-size:13px"><b>${n}</b>　<span style="color:var(--mute)">${d}</span></span></div>`).join('')+'<p class="help">種類は、各問の色の付いたボタン（記号・語句など）を押すと変えられます。</p>';
 /* panels on the question tab */
-function togP(k,force){const P={starts:['startsB','startsP'],bulk:['bulkB','bulkBox'],types:['typesB','typesP']}[k];const on=force!=null?force:$(P[1]).hidden;$(P[1]).hidden=!on;$(P[0]).setAttribute('aria-expanded',on)}
+function togP(k,force){const P={blank:['blankB','blankP'],starts:['startsB','startsP'],bulk:['bulkB','bulkBox'],types:['typesB','typesP']}[k];const on=force!=null?force:$(P[1]).hidden;$(P[1]).hidden=!on;$(P[0]).setAttribute('aria-expanded',on);if(on&&(k==='blank'||k==='starts'))togP(k==='blank'?'starts':'blank',false)}
 $('startsB').onclick=()=>togP('starts');$('bulkB').onclick=()=>togP('bulk');$('typesB').onclick=()=>togP('types');
 $('foldAll').onclick=()=>{const allF=S.qs.every(q=>qfold.has(q.id));S.qs.forEach(q=>allF?qfold.delete(q.id):qfold.add(q.id));renderEditor()};
 /* ---------- fonts ---------- */
@@ -1879,7 +1901,7 @@ Because the town lost its only bridge in the flood.｜6｜思
 She wanted people to share books with each other.｜6｜思
 ■
 （解答例）I think high school students should do volunteer work because it helps them learn how to work with people of different ages.｜12｜思｜4行`;
-const make=(base,txt)=>()=>{push(true);setCur(null);resetFile();S=norm({...clone(G),...base,qs:[]});S.mode='ans';S.qs=parseBulk(txt);S.smp=base.subject||'見本';sel=null;open.clear();$('bulk').value='';all()};
+const make=(base,txt)=>()=>{push(true);setCur(null);resetFile();S=norm({...clone(G),...base,qs:[]});S.mode='ans';S.qs=parseBulk(txt);S.smp=base.subject||'見本';sel=null;open.clear();$('bulk').value='';togP('starts',false);all()};
 const pk=make({exam:'2学期期末考査',date:'2026-12-10',period:'第2限',grade:'2年',dept:'普通科',subject:'言語文化',paper:'B4',orient:'land',dir:'v',gap:'join',sz:{...G.sz,kjlen:110},nq:{st:'kan',pre:'',suf:''},ni:{st:'kan',pre:'問',suf:''},nsub:'circ',ktot:{chi:true,shi:true,tai:true},subt:'sum',ptsPos:'lb',kanPos:'lb'},KOKUGO_TXT);
 $('pk').onclick=pk;
 $('pe').onclick=make({exam:'2学期期末考査',date:'2026-12-11',period:'第3限',grade:'2年',dept:'普通科',subject:'英語コミュニケーションⅡ',paper:'B4',orient:'port',dir:'h',nq:{st:'ru',pre:'',suf:''},ni:{st:'ara',pre:'',suf:''},cont:true,ktot:{chi:true,shi:true,tai:false},ptsPos:'corner',ptsFmt:'num',kanPos:'none',bBy:'kan',pBy:'none',gap:'join'},EIGO_TXT);
@@ -1910,10 +1932,12 @@ y=−x+6｜5
 2.5｜5｜単位:時間
 a=3, b=−2｜5`;
 $('pm').onclick=make({exam:'2学期期末考査',date:'2026-12-14',period:'第1限',grade:'2年',dept:'普通科',subject:'数学Ⅱ',paper:'A4',orient:'port',dir:'h',lay:'table',stack:true,cols:2,qbox:true,gap:'join',nq:{st:'ara',pre:'',suf:''},ni:{st:'paren',pre:'',suf:''},ptsPos:'none',kanPos:'none'},MATH_TXT);
-const blank=()=>{push(true);setCur(null);resetFile();const m=S.mode||'ans';S=norm({...clone(G),mode:m,qs:[Q([it(m==='ans'?'auto':'kigo')])]});delete S.smp;sel=null;open.clear();togP('starts',false);all();say('白紙にしました。最初の問の答えを入れてください（元に戻すで見本に戻せます）');setTimeout(()=>{const f=document.querySelector('#qs input[type=text],#qs input:not([type]),#qs textarea');if(f)f.focus()},50)};
-$('pc').onclick=blank;$('blankB').onclick=blank;$('smpBlank').onclick=blank;
+const BLANK={v:{dir:'v',paper:'B4',orient:'land',nq:{st:'kan',pre:'',suf:'',dir:'auto'},ni:{st:'kan',pre:'問',suf:'',dir:'auto'}},h:{dir:'h',paper:'A4',orient:'port'}};
+const blank=d=>{push(true);setCur(null);resetFile();const m=S.mode||'ans';S=norm({...clone(G),...clone(BLANK[d]),mode:m,qs:[Q([it(m==='ans'?'auto':'kigo')])]});delete S.smp;sel=null;open.clear();togP('blank',false);togP('starts',false);all();say(`白紙（${d==='v'?'縦書き':'横書き'}）にしました。最初の問の答えを入れてください（元に戻すで前の内容に戻せます）`);setTimeout(()=>{const f=document.querySelector('#qs input[type=text],#qs input:not([type]),#qs textarea');if(f)f.focus()},50)};
+$('blankV').onclick=()=>blank('v');$('blankH').onclick=()=>blank('h');$('blankB').onclick=()=>togP('blank');
+$('smpBlank').onclick=()=>{togP('blank',true);$('blankP').scrollIntoView({block:'nearest',behavior:'smooth'})};
 $('smpKeep').onclick=()=>{delete S.smp;all()};
-function showSmp(){const on=!!S.smp;$('smpBar').hidden=!on;if(on)$('smpName').textContent=`（${S.smp}の見本）`;$('blankB').hidden=on}
+function showSmp(){const on=!!S.smp;$('smpBar').hidden=!on;if(on)$('smpName').textContent=`（${S.smp}の見本）`;}
 $('selx').onclick=()=>{sel=null;closeAed();all()};
 /* jump from the sheet to the matching settings on the left */
 function jumpTo(id){const f=findItem(id);if(!f)return;setTab('q');const q=S.qs[f.i];qfold.delete(q.id);open.add(id);renderEditor();

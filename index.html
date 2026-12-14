@@ -1144,7 +1144,7 @@ $('ctF').addEventListener('submit',async e=>{e.preventDefault();const st=$('ctSt
  st.className='lstat';
  if(!b){st.textContent='内容を書いてください。';st.className='lstat ng';$('ctBody').focus();return}
  if(m&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(m)){st.textContent='メールアドレスの形を確かめてください（なくても送れます）。';st.className='lstat ng';$('ctMail').focus();return}
- const fd=new URLSearchParams();fd.append(CT_E.kind,(document.querySelector('input[name=ctk]:checked')||{}).value||'その他');fd.append(CT_E.body,b);fd.append(CT_E.name,$('ctName').value.trim());fd.append(CT_E.mail,m);
+ const fd=new URLSearchParams();fd.append(CT_E.kind,(document.querySelector('input[name=ctk]:checked')||{}).value||'その他');fd.append(CT_E.body,b);fd.append(CT_E.name,$('ctName').value.trim()||'（記入なし）');fd.append(CT_E.mail,m||'（記入なし）');
  $('ctSend').disabled=true;st.textContent='送信しています…';
  try{await fetch(CT_URL,{method:'POST',mode:'no-cors',body:fd});
   st.textContent='送信しました。ありがとうございました！';st.className='lstat ok';$('ctBody').value='';
@@ -2027,11 +2027,21 @@ async function embeddedFonts(text){const codes=new Set([...text].map(c=>c.codePo
    out.push(`@font-face{font-family:${st.getPropertyValue('font-family')};font-style:${st.getPropertyValue('font-style')||'normal'};font-weight:${st.getPropertyValue('font-weight')||'400'};src:url(${du}) format('woff2');unicode-range:${ur}}`)}}
  return out.join('\n')}
 const xmlEsc=t=>t.replace(/&/g,'&amp;').replace(/</g,'&lt;');
-async function rasterize(el,wpx,hpx,css){const cl=el.cloneNode(true);cl.querySelectorAll('.hdl,.hgh,.pm,.pbk,textarea').forEach(e=>{if(e.tagName==='TEXTAREA'){e.parentNode.textContent=e.value}else e.remove()});
+/* freeze every box at the size it has on screen, so the picture keeps the exact layout (and the frame lines stay on the boxes) even if a font renders differently inside the image */
+function freezeBoxes(src,cl){const a=[...src.querySelectorAll('*')],b=[...cl.querySelectorAll('*')];if(a.length!==b.length)return;const k=(src.getBoundingClientRect().width/src.offsetWidth)||1;
+ a.forEach((e,i)=>{if(!(e instanceof HTMLElement)||!e.offsetParent)return;const c=b[i],cs=getComputedStyle(e);if(cs.display==='inline'||cs.display==='contents')return;
+  const pd=e.parentElement?getComputedStyle(e.parentElement).display:'',item=/flex|grid/.test(pd)||/table/.test(cs.display)||cs.position==='absolute'||cs.position==='fixed',r=e.getBoundingClientRect(),W=(r.width/k).toFixed(3)+'px',H=(r.height/k).toFixed(3)+'px',vert=cs.writingMode.startsWith('vertical');
+  const set=(p,v)=>c.style.setProperty(p,v,'important');set('box-sizing','border-box');
+  /* flex/grid items, table cells and placed blocks: keep both sides. Plain blocks: keep only the line length, so margins between blocks behave as before */
+  if(item){set('width',W);set('height',H);set('min-width','0');set('min-height','0');set('max-width','none');set('max-height','none');if(/flex/.test(pd))set('flex','none')}
+  else if(vert){set('height',H);set('min-height','0');set('max-height','none')}else{set('width',W);set('min-width','0');set('max-width','none')}})}
+async function rasterize(el,wpx,hpx,css){const cl=el.cloneNode(true);freezeBoxes(el,cl);cl.querySelectorAll('.hdl,.hgh,.pm,.pbk,textarea').forEach(e=>{if(e.tagName==='TEXTAREA'){e.parentNode.textContent=e.value}else e.remove()});
  cl.querySelectorAll('.sel,.hsel').forEach(e=>e.classList.remove('sel','hsel'));
  const xhtml=new XMLSerializer().serializeToString(cl);
  const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${wpx}" height="${hpx}" viewBox="0 0 ${wpx} ${hpx}"><foreignObject x="0" y="0" width="${wpx}" height="${hpx}"><div xmlns="http://www.w3.org/1999/xhtml" style="width:${wpx}px;height:${hpx}px;background:#fff;margin:0;padding:0"><style>${xmlEsc(css)}</style>${xhtml}</div></foreignObject></svg>`;
- const img=new Image();img.decoding='sync';img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);await img.decode();await new Promise(r=>setTimeout(r,60));
+ const img=new Image();img.decoding='sync';img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);await img.decode();
+ /* fonts inside an image can arrive a moment after it decodes: draw once to warm them up, wait, then draw for real */
+ {const w=document.createElement('canvas');w.width=64;w.height=64;w.getContext('2d').drawImage(img,0,0,64,64)}await new Promise(r=>setTimeout(r,400));
  const cv=document.createElement('canvas');cv.width=Math.round(wpx*SC);cv.height=Math.round(hpx*SC);const cx=cv.getContext('2d');cx.fillStyle='#fff';cx.fillRect(0,0,cv.width,cv.height);cx.drawImage(img,0,0,cv.width,cv.height);return cv}
 async function deflate(u8){const cs=new CompressionStream('deflate');const st=new Blob([u8]).stream().pipeThrough(cs);return new Uint8Array(await new Response(st).arrayBuffer())}
 async function canvasToImage(cv){const {width:w,height:h}=cv,px=cv.getContext('2d').getImageData(0,0,w,h).data,rgb=new Uint8Array(w*h*3);

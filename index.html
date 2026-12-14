@@ -471,6 +471,16 @@ details.fs>summary small{font-weight:400;color:var(--mute)}
 .qtools button{font-size:13px;min-height:36px;padding:4px 12px}
 .qtools button[aria-expanded=true]{background:var(--accbg);border-color:var(--acc);color:var(--acc);font-weight:700}
 .qtools .r{margin-left:auto}
+.qtools .blankB{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700}
+.qtools .blankB:hover{filter:brightness(1.08)}
+.smpbar{background:#fff8e1;border:1.5px solid #f2c94c;border-radius:12px;padding:12px 14px;margin:0 0 12px;display:flex;flex-direction:column;gap:10px}
+.smpt{font-size:13px;line-height:1.6;color:#3d3a2e}
+.smpt b{display:block;font-size:15px;color:#1b211e;margin-bottom:2px}
+.smpt span{font-weight:700}
+.smpb{display:flex;flex-wrap:wrap;gap:8px}
+.smpb button{min-height:40px;padding:6px 14px;font-size:14px}
+.smpb .pri{font-weight:700;background:var(--acc);border-color:var(--acc);color:#fff}
+.smpbar[hidden]{display:none!important}
 .panelx{margin:0 0 12px}
 .qh{grid-template-columns:auto auto minmax(0,1fr) auto!important;padding:6px 8px!important}
 .fold-b{border:0;background:none;min-height:34px;min-width:28px;padding:0;font-size:14px;color:var(--mute)}
@@ -598,12 +608,13 @@ html,body{height:auto!important;min-height:0!important;background:#fff}
 <section class="pane" data-pane="q">
 <div class="ph"><h2>問題</h2></div>
 <p class="lead">答えを入れると解答欄ができます。Enterで次の問へ進みます（最後の問では新しい問ができます）。用紙の枠をタップすると、ここでその問が開きます。</p>
+<div class="smpbar" id="smpBar" hidden><div class="smpt"><b>いま表示しているのは見本です</b><span id="smpName"></span>自分のテストは「白紙から始める」で作れます。見本の答えを書きかえて使うこともできます。</div><div class="smpb"><button class="pri" id="smpBlank">白紙から始める</button><button id="smpKeep">見本を書きかえて使う</button></div></div>
 <div class="mode seg" id="modeSeg"><button data-mode="ans">模範解答から作る</button><button data-mode="box">解答欄だけ作る</button></div>
 <div class="cur" id="curW"></div>
 <button class="lockchip" id="lockChip" hidden>🔒 枠を固定中（答えを直しても枠は動きません）</button>
 <div class="sum" id="sum"></div>
-<div class="qtools"><button id="startsB" aria-expanded="false">見本・白紙から</button><button id="bulkB" aria-expanded="false">まとめて入力</button><button id="typesB" aria-expanded="false">解答欄の種類</button><button class="r" id="foldAll">すべて閉じる</button></div>
-<div class="card panelx" id="startsP" hidden><h3>見本・白紙から始める <small>今の内容は置き換わります（元に戻すで戻せます）</small></h3><div class="btns" style="margin:0"><button id="pk">国語（縦書き）</button><button id="pe">英語（横書き）</button><button id="pm">数学（2列）</button><button id="pc">白紙から</button></div></div>
+<div class="qtools"><button class="blankB" id="blankB">＋ 白紙から始める</button><button id="startsB" aria-expanded="false">見本を開く</button><button id="bulkB" aria-expanded="false">まとめて入力</button><button id="typesB" aria-expanded="false">解答欄の種類</button><button class="r" id="foldAll">すべて閉じる</button></div>
+<div class="card panelx" id="startsP" hidden><h3>見本を開く <small>今の内容は見本に置き換わります（元に戻すで戻せます）</small></h3><div class="btns" style="margin:0"><button id="pk">国語（縦書き）</button><button id="pe">英語（横書き）</button><button id="pm">数学（2列）</button><button id="pc">白紙から</button></div></div>
 <div class="card panelx" id="typesP" hidden><h3>解答欄の種類</h3><div id="typesL"></div></div>
 <div class="card panelx" id="bulkBox" hidden><h3>まとめて入力 <small>1行に1問</small></h3><div>
 <p class="help" id="bulkHelp" style="margin:0 0 8px"></p>
@@ -1463,7 +1474,7 @@ function renderEditor(){
    <div class="acts end"><button class="mini" data-a="up" ${at}>↑</button><button class="mini" data-a="dn" ${at}>↓</button><button class="mini" data-a="dup" ${at}>複製</button><button class="mini del" data-a="del" ${at}>この問を削除</button></div></div>`}).join('');
   return h+`<button class="addrow" data-a="add" data-q="${i}">＋ 問を追加</button></div>`}).join('');
 }
-function all(){renderEditor();renderSheet();if(paint)renderPalette()}
+function all(){showSmp();renderEditor();renderSheet();if(paint)renderPalette()}
 const HDN={year:'年の欄',cls:'クラスの欄',no:'番の欄',name:'氏名の欄',kan:'観点別の得点欄',tot:'合計の得点欄',ttl:'タイトルの文字',meta:'年度・実施日の文字',lgd:'凡例の文字'};
 function findSel(){if(!sel)return null;if(sel.hd)return {hd:sel.hd};for(const q of S.qs)for(const x of q.items)if(x.id===sel.id)return x;return null}
 const step5=(v,d)=>Math.max(3,Math.round(v)+d);
@@ -1868,7 +1879,7 @@ Because the town lost its only bridge in the flood.｜6｜思
 She wanted people to share books with each other.｜6｜思
 ■
 （解答例）I think high school students should do volunteer work because it helps them learn how to work with people of different ages.｜12｜思｜4行`;
-const make=(base,txt)=>()=>{push(true);setCur(null);resetFile();S=norm({...clone(G),...base,qs:[]});S.mode='ans';S.qs=parseBulk(txt);sel=null;open.clear();$('bulk').value='';all()};
+const make=(base,txt)=>()=>{push(true);setCur(null);resetFile();S=norm({...clone(G),...base,qs:[]});S.mode='ans';S.qs=parseBulk(txt);S.smp=base.subject||'見本';sel=null;open.clear();$('bulk').value='';all()};
 const pk=make({exam:'2学期期末考査',date:'2026-12-10',period:'第2限',grade:'2年',dept:'普通科',subject:'言語文化',paper:'B4',orient:'land',dir:'v',gap:'join',sz:{...G.sz,kjlen:110},nq:{st:'kan',pre:'',suf:''},ni:{st:'kan',pre:'問',suf:''},nsub:'circ',ktot:{chi:true,shi:true,tai:true},subt:'sum',ptsPos:'lb',kanPos:'lb'},KOKUGO_TXT);
 $('pk').onclick=pk;
 $('pe').onclick=make({exam:'2学期期末考査',date:'2026-12-11',period:'第3限',grade:'2年',dept:'普通科',subject:'英語コミュニケーションⅡ',paper:'B4',orient:'port',dir:'h',nq:{st:'ru',pre:'',suf:''},ni:{st:'ara',pre:'',suf:''},cont:true,ktot:{chi:true,shi:true,tai:false},ptsPos:'corner',ptsFmt:'num',kanPos:'none',bBy:'kan',pBy:'none',gap:'join'},EIGO_TXT);
@@ -1899,7 +1910,10 @@ y=−x+6｜5
 2.5｜5｜単位:時間
 a=3, b=−2｜5`;
 $('pm').onclick=make({exam:'2学期期末考査',date:'2026-12-14',period:'第1限',grade:'2年',dept:'普通科',subject:'数学Ⅱ',paper:'A4',orient:'port',dir:'h',lay:'table',stack:true,cols:2,qbox:true,gap:'join',nq:{st:'ara',pre:'',suf:''},ni:{st:'paren',pre:'',suf:''},ptsPos:'none',kanPos:'none'},MATH_TXT);
-$('pc').onclick=()=>{push(true);setCur(null);resetFile();const m=S.mode;S=norm({...clone(G),mode:m,qs:[Q([it(m==='ans'?'auto':'kigo')])]});sel=null;all()};
+const blank=()=>{push(true);setCur(null);resetFile();const m=S.mode||'ans';S=norm({...clone(G),mode:m,qs:[Q([it(m==='ans'?'auto':'kigo')])]});delete S.smp;sel=null;open.clear();togP('starts',false);all();say('白紙にしました。最初の問の答えを入れてください（元に戻すで見本に戻せます）');setTimeout(()=>{const f=document.querySelector('#qs input[type=text],#qs input:not([type]),#qs textarea');if(f)f.focus()},50)};
+$('pc').onclick=blank;$('blankB').onclick=blank;$('smpBlank').onclick=blank;
+$('smpKeep').onclick=()=>{delete S.smp;all()};
+function showSmp(){const on=!!S.smp;$('smpBar').hidden=!on;if(on)$('smpName').textContent=`（${S.smp}の見本）`;$('blankB').hidden=on}
 $('selx').onclick=()=>{sel=null;closeAed();all()};
 /* jump from the sheet to the matching settings on the left */
 function jumpTo(id){const f=findItem(id);if(!f)return;setTab('q');const q=S.qs[f.i];qfold.delete(q.id);open.add(id);renderEditor();
@@ -2025,7 +2039,7 @@ async function saveFile(as){
   catch(err){if(err&&err.name==='AbortError')return;fileHandle=null}}
  const nm=fileName&&!as?fileName:suggest();const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download=nm;document.body.appendChild(a);a.click();a.remove();
  markSaved(nm);say(`「${nm}」をダウンロードフォルダに保存しました。`)}
-function openData(text,name,handle){try{const d=JSON.parse(text);if(!Array.isArray(d.qs))throw 0;push(true);setCur(null);S=norm(d);sel=null;open.clear();all();closeLib();fileHandle=handle||null;markSaved(name);say(`「${name}」を開きました。続きを作ったら「ファイルに保存」で${handle?'このファイルに上書きされます':'保存してください'}。`)}
+function openData(text,name,handle){try{const d=JSON.parse(text);if(!Array.isArray(d.qs))throw 0;push(true);setCur(null);S=norm(d);delete S.smp;sel=null;open.clear();all();closeLib();fileHandle=handle||null;markSaved(name);say(`「${name}」を開きました。続きを作ったら「ファイルに保存」で${handle?'このファイルに上書きされます':'保存してください'}。`)}
  catch(err){say('このファイルは解答用紙メーカーの保存ファイルではないようです。')}}
 async function openFile(){
  if(window.showOpenFilePicker&&!inFrame){try{const [h]=await showOpenFilePicker({types:[{description:'解答用紙メーカーの作業ファイル',accept:{'application/json':['.json']}}]});const f=await h.getFile();openData(await f.text(),f.name,h);return}catch(err){if(err&&err.name==='AbortError')return}}
